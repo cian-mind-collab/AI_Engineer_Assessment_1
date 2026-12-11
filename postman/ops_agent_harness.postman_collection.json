@@ -1,0 +1,196 @@
+{
+  "info": {
+    "_postman_id": "a7f2a8c1-4d30-4e92-b79a-1e8b3c4d5e6f",
+    "name": "Operations Assistant Agent Harness",
+    "description": "End-to-end API collection for the Operations Assistant Agent Harness: health checks, tool schema discovery, read-only runs, HITL approval flow for create_incident, structured traces, and incident listing.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "run_id", "value": "" },
+    { "key": "approval_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "2. List Registered Tools & Policies",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tools",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "tools"]
+        }
+      }
+    },
+    {
+      "name": "3. Start Read-Only Run (Healthy Service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('run_id', json.run_id);",
+              "pm.test('Run completed without approval', function () { pm.expect(json.status).to.eql('completed'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objective\": \"Check the status of api-gateway and summarize whether any action is required.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/runs",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "runs"]
+        }
+      }
+    },
+    {
+      "name": "4. Start Outage Run (Triggers Approval Gate)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('run_id', json.run_id);",
+              "if (json.pending_approval_id) {",
+              "  pm.collectionVariables.set('approval_id', json.pending_approval_id);",
+              "}",
+              "pm.test('Run paused waiting for approval', function () { pm.expect(json.status).to.eql('waiting_approval'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objective\": \"Investigate payments-api outage, check the internal runbook, and create an incident if warranted.\",\n  \"max_steps\": 8,\n  \"max_duration_seconds\": 60\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/runs",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "runs"]
+        }
+      }
+    },
+    {
+      "name": "5a. Approve Pending create_incident",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.test('Run completed after approval', function () { pm.expect(json.status).to.eql('completed'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"approve\",\n  \"decided_by\": \"oncall-engineer\",\n  \"comment\": \"Confirmed outage in Grafana; approved SEV1 incident.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/runs/{{run_id}}/approvals/{{approval_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "runs", "{{run_id}}", "approvals", "{{approval_id}}"]
+        }
+      }
+    },
+    {
+      "name": "5b. Reject Pending create_incident (Alternative)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"reject\",\n  \"decided_by\": \"oncall-engineer\",\n  \"comment\": \"Duplicate of existing incident.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/runs/{{run_id}}/approvals/{{approval_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "runs", "{{run_id}}", "approvals", "{{approval_id}}"]
+        }
+      }
+    },
+    {
+      "name": "6. Get Run State & History",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/runs/{{run_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "runs", "{{run_id}}"]
+        }
+      }
+    },
+    {
+      "name": "7. Get Structured Execution Trace",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/runs/{{run_id}}/trace",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "runs", "{{run_id}}", "trace"]
+        }
+      }
+    },
+    {
+      "name": "8. List All Runs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/runs?limit=20",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "runs"],
+          "query": [{ "key": "limit", "value": "20" }]
+        }
+      }
+    },
+    {
+      "name": "9. List Created Incidents",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/incidents",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "incidents"]
+        }
+      }
+    }
+  ]
+}

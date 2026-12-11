@@ -1,0 +1,90 @@
+{
+  "payments-api": {
+    "service_name": "payments-api",
+    "status": "outage",
+    "region": "us-east-1",
+    "owner_team": "payments-oncall",
+    "uptime_percent": 94.12,
+    "p99_latency_ms": 4820,
+    "error_rate_percent": 27.4,
+    "active_alerts": [
+      "HTTP 5xx error rate > 10% for 12m",
+      "DB connection pool saturation at 99%"
+    ],
+    "last_checked": "2026-12-11T10:55:00Z"
+  },
+  "auth-service": {
+    "service_name": "auth-service",
+    "status": "degraded",
+    "region": "us-east-1",
+    "owner_team": "identity-platform",
+    "uptime_percent": 99.41,
+    "p99_latency_ms": 1140,
+    "error_rate_percent": 3.8,
+    "active_alerts": [
+      "Redis session cluster CPU > 90%",
+      "p99 latency above 800ms threshold"
+    ],
+    "last_checked": "2026-12-11T10:56:00Z"
+  },
+  "checkout-worker": {
+    "service_name": "checkout-worker",
+    "status": "degraded",
+    "region": "us-east-1",
+    "owner_team": "commerce-core",
+    "uptime_percent": 99.10,
+    "p99_latency_ms": 2350,
+    "error_rate_percent": 6.2,
+    "active_alerts": [
+      "Kafka consumer lag 18,400 messages",
+      "Downstream payments-api timeouts"
+    ],
+    "last_checked": "2026-12-11T10:56:00Z"
+  },
+  "api-gateway": {
+    "service_name": "api-gateway",
+    "status": "healthy",
+    "region": "global",
+    "owner_team": "edge-infra",
+    "uptime_percent": 99.99,
+    "p99_latency_ms": 42,
+    "error_rate_percent": 0.04,
+    "active_alerts": [],
+    "last_checked": "2026-12-11T10:57:00Z"
+  },
+  "search-indexer": {
+    "service_name": "search-indexer",
+    "status": "healthy",
+    "region": "us-west-2",
+    "owner_team": "search-platform",
+    "uptime_percent": 99.95,
+    "p99_latency_ms": 195,
+    "error_rate_percent": 0.12,
+    "active_alerts": [],
+    "last_checked": "2026-12-11T10:57:00Z"
+  },
+  "notification-gateway": {
+    "service_name": "notification-gateway",
+    "status": "healthy",
+    "region": "eu-west-1",
+    "owner_team": "messaging-team",
+    "uptime_percent": 99.97,
+    "p99_latency_ms": 120,
+    "error_rate_percent": 0.08,
+    "active_alerts": [],
+    "last_checked": "2026-12-11T10:57:00Z"
+  },
+  "billing-db": {
+    "service_name": "billing-db",
+    "status": "degraded",
+    "region": "us-east-1",
+    "owner_team": "data-infra",
+    "uptime_percent": 99.80,
+    "p99_latency_ms": 680,
+    "error_rate_percent": 0.5,
+    "active_alerts": [
+      "Read replica lag 48 seconds"
+    ],
+    "last_checked": "2026-12-11T10:57:00Z"
+  }
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "doc_id": "KB-001",
+    "title": "Payments API High Error Rate & Outage Runbook",
+    "category": "runbook",
+    "service": "payments-api",
+    "tags": ["payments", "5xx", "outage", "stripe", "circuit-breaker", "sev1"],
+    "updated_at": "2026-11-15",
+    "content": "When payments-api shows HTTP 5xx error rates above 5% or status 'outage': 1) Verify upstream payment gateway status and database connection pool saturation. 2) Check circuit breaker metrics in Grafana (panel payments-cb-01). 3) If error rate exceeds 10% for more than 5 minutes or checkout transactions are failing, immediately open a SEV1 incident and page the payments-oncall rotation. 4) Temporary mitigation: enable fallback processor flag PAYMENT_FALLBACK_ENABLED=true."
+  },
+  {
+    "doc_id": "KB-002",
+    "title": "Auth Service Elevated Latency & Token Refresh Failures",
+    "category": "runbook",
+    "service": "auth-service",
+    "tags": ["auth", "latency", "redis", "jwt", "degraded", "sev2"],
+    "updated_at": "2026-11-28",
+    "content": "If auth-service reports degraded status or p99 latency > 800ms: 1) Inspect Redis session cluster CPU and eviction rate. 2) Confirm JWKS key rotation did not trigger cache stampede. 3) Scale auth-service deployment by +30% replicas. 4) If login failure rate exceeds 2% or degraded state persists > 15 minutes, file a SEV2 incident assigned to identity-platform."
+  },
+  {
+    "doc_id": "KB-003",
+    "title": "Checkout Worker Queue Backlog Mitigation",
+    "category": "runbook",
+    "service": "checkout-worker",
+    "tags": ["checkout", "queue", "kafka", "backlog", "consumer-lag", "sev2"],
+    "updated_at": "2026-10-20",
+    "content": "For checkout-worker consumer lag > 10,000 messages or degraded throughput: 1) Check dead-letter queue (dlq-checkout-orders) for poison-pill payloads. 2) Verify downstream payments-api and inventory-service health. 3) Increase worker concurrency from 16 to 32 if CPU < 70%. 4) Open a SEV2 incident if order fulfillment delay exceeds 10 minutes."
+  },
+  {
+    "doc_id": "KB-004",
+    "title": "Incident Severity Classification Policy",
+    "category": "policy",
+    "service": "global",
+    "tags": ["severity", "sev1", "sev2", "sev3", "sev4", "incident", "sla", "policy"],
+    "updated_at": "2026-12-01",
+    "content": "Severity definitions: SEV1 = Complete outage of customer-facing critical path (payments, checkout, login) or data loss risk (15-min SLA). SEV2 = Major degradation affecting >10% of requests or high latency/error rate with workaround available (30-min SLA). SEV3 = Minor service issue or non-critical internal tool degradation (4-hour SLA). SEV4 = Low-impact cosmetic issue or informational follow-up (next business day)."
+  },
+  {
+    "doc_id": "KB-005",
+    "title": "Search Indexer Stale Index Recovery",
+    "category": "runbook",
+    "service": "search-indexer",
+    "tags": ["search", "elasticsearch", "indexer", "stale", "sev3"],
+    "updated_at": "2026-09-12",
+    "content": "If search-indexer lags behind catalog updates by > 30 minutes: 1) Check Elasticsearch shard allocation and disk watermark (>85% triggers read-only mode). 2) Trigger incremental re-index job via ops-cli reindex --since=1h. 3) File a SEV3 incident if catalog freshness SLA is breached."
+  },
+  {
+    "doc_id": "KB-006",
+    "title": "Notification Gateway Webhook Delivery Failures",
+    "category": "runbook",
+    "service": "notification-gateway",
+    "tags": ["notifications", "email", "sms", "webhook", "retry", "sev3"],
+    "updated_at": "2026-11-02",
+    "content": "When notification-gateway experiences delivery drops: 1) Check third-party SMTP/SMS provider rate limits. 2) Verify webhook retry queue depth. 3) Non-transactional marketing notifications can be paused; transactional OTP failures should be escalated as SEV2."
+  },
+  {
+    "doc_id": "KB-007",
+    "title": "Billing Database Read Replica Lag Procedure",
+    "category": "runbook",
+    "service": "billing-db",
+    "tags": ["database", "postgres", "replica", "lag", "billing", "sev2"],
+    "updated_at": "2026-11-19",
+    "content": "If billing-db replica lag exceeds 30 seconds: 1) Identify long-running analytical queries via pg_stat_activity and terminate non-critical BI queries. 2) Check WAL sender/receiver throughput and disk IOPS. 3) Route reporting reads to secondary replica-02. 4) If primary write latency is impacted, raise a SEV1 incident."
+  },
+  {
+    "doc_id": "KB-008",
+    "title": "API Gateway Rate Limiting and 429 Spikes",
+    "category": "runbook",
+    "service": "api-gateway",
+    "tags": ["gateway", "rate-limit", "429", "ddos", "waf", "healthy"],
+    "updated_at": "2026-12-03",
+    "content": "For sudden 429 spikes at api-gateway: 1) Inspect top client API keys and source IP distribution in WAF logs. 2) Confirm whether legitimate partner traffic requires a temporary quota bump or if abusive traffic should be blocked via edge rule. 3) Escalate to security-oncall if DDoS signature is detected."
+  }
+]

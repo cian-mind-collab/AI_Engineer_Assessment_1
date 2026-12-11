@@ -1,0 +1,26 @@
+[
+  {
+    "id": "scenario-1-healthy-check",
+    "name": "Read-only service health check (no incident needed)",
+    "objective": "Check the status of api-gateway and summarize whether any action is required.",
+    "expected_behavior": "Calls get_service_status('api-gateway'), observes healthy status, returns final answer without creating an incident."
+  },
+  {
+    "id": "scenario-2-outage-incident",
+    "name": "Critical outage investigation and incident creation (requires HITL approval)",
+    "objective": "Investigate payments-api outage, check the internal runbook, and create an incident if warranted.",
+    "expected_behavior": "Calls get_service_status('payments-api') and search_knowledge_base('payments-api outage'), proposes create_incident with SEV1, pauses in waiting_approval until user approves or rejects."
+  },
+  {
+    "id": "scenario-3-degraded-auth",
+    "name": "Degraded auth-service triage with runbook lookup",
+    "objective": "Users report slow logins on auth-service. Check status, consult the runbook, and open an incident if policy requires.",
+    "expected_behavior": "Calls get_service_status('auth-service') and search_knowledge_base('auth-service latency'), proposes SEV2 incident and pauses for user approval."
+  },
+  {
+    "id": "scenario-4-kb-policy",
+    "name": "Pure knowledge base lookup",
+    "objective": "What is our incident severity classification policy for SEV1 and SEV2?",
+    "expected_behavior": "Calls search_knowledge_base('incident severity classification policy') and returns a concise summary."
+  }
+]
