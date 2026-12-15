@@ -13,3 +13,6 @@ data/ops_harness.db
 data/ops_harness.db-*
 logs/
 .DS_Store
+uv.lock
+settings.json
+
